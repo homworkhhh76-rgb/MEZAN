@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إشعارات الويب - ملف واحد (FCM)</title>
+  <title>إشعارات الويب - FCM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -230,9 +230,9 @@
 
   <main class="app-card">
     <div class="header">
-      <div class="badge">ملف HTML واحد • FCM</div>
+      <div class="badge">استقبال الإشعارات • FCM</div>
       <h1>استقبال إشعارات الويب</h1>
-      <p class="subtitle">فعّل الإشعارات لاستخراج رمز الجهاز (Token) واختبار وصول التنبيهات.</p>
+      <p class="subtitle">فعّل الإشعارات لاستخراج رمز الجهاز (Token) واختبار وصول التنبيهات حتى والصفحة مغلقة.</p>
     </div>
 
     <section class="status-box">
@@ -314,35 +314,20 @@
       permStatusEl.textContent = map[Notification.permission] || Notification.permission;
     }
 
-    async function registerInlineServiceWorker() {
-      const swCode = `
-        importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-        importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-
-        firebase.initializeApp(${JSON.stringify(firebaseConfig)});
-        const messaging = firebase.messaging();
-
-        messaging.onBackgroundMessage((payload) => {
-          const title = payload.notification?.title || 'تنبيه جديد';
-          const options = {
-            body: payload.notification?.body || '',
-            data: payload.data || {}
-          };
-          self.registration.showNotification(title, options);
-        });
-
-        self.addEventListener('notificationclick', (event) => {
-          event.notification.close();
-          const targetUrl = event.notification.data?.link || '/';
-          event.waitUntil(clients.openWindow(targetUrl));
-        });
-      `;
-
-      const blob = new Blob([swCode], { type: "application/javascript" });
-      const swUrl = URL.createObjectURL(blob);
-      const registration = await navigator.serviceWorker.register(swUrl);
-      URL.revokeObjectURL(swUrl);
-      return registration;
+    async function checkExistingSW() {
+      if (!("serviceWorker" in navigator)) {
+        swStatusEl.textContent = "غير مدعوم";
+        return null;
+      }
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("./firebase-messaging-sw.js");
+        if (reg) {
+          swStatusEl.textContent = "جاهز ✅";
+          return reg;
+        }
+      } catch (e) {}
+      swStatusEl.textContent = "بانتظار التفعيل";
+      return null;
     }
 
     async function enableNotifications() {
@@ -367,7 +352,7 @@
           return;
         }
 
-        const swRegistration = await registerInlineServiceWorker();
+        const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
         swStatusEl.textContent = "جاهز ✅";
 
         const token = await getToken(messaging, {
@@ -376,7 +361,7 @@
         });
 
         if (!token) {
-          showAlert("لم يتم استخراج Token من المتصفح.", "err");
+          showAlert("لم يتم استخراج Token. تأكد من وجود ملف ./firebase-messaging-sw.js بجانب index.html.", "err");
           return;
         }
 
@@ -441,6 +426,7 @@
     });
 
     updatePermissionLabel();
+    checkExistingSW();
   </script>
 </body>
 </html>
