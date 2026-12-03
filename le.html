@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إشعارات الويب - ملف واحد (FCM)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f7f3;
+      --card: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #e8f5ec 0%, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(21, 128, 61, 0.1);
+      border-top: 6px solid var(--primary);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .status-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 480px) {
+      .btn-group {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-secondary:hover {
+      background: #bbf7d0;
+    }
+
+    .btn-copy {
+      width: 100%;
+      margin-top: 10px;
+      background: #1f2937;
+      color: #fff;
+      font-size: 13.5px;
+      padding: 10px;
+    }
+
+    .btn-copy:hover {
+      background: #111827;
+    }
+
+    .token-section {
+      display: none;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 95px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .alert.ok {
+      display: block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .alert.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+
+    .log-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #e5e7eb;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .log-item {
+      background: #f9fafb;
+      border-right: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-card">
+    <div class="header">
+      <div class="badge">ملف HTML واحد • FCM</div>
+      <h1>استقبال إشعارات الويب</h1>
+      <p class="subtitle">فعّل الإشعارات لاستخراج رمز الجهاز (Token) واختبار وصول التنبيهات.</p>
+    </div>
+
+    <section class="status-box">
+      <div class="status-row">
+        <span class="status-label">المشروع:</span>
+        <span class="status-val">a-store-7fb87</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">حالة الإذن:</span>
+        <span class="status-val" id="permStatus">جاري الفحص...</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Service Worker:</span>
+        <span class="status-val" id="swStatus">بانتظار التفعيل</span>
+      </div>
+    </section>
+
+    <div class="btn-group">
+      <button type="button" class="btn-primary" id="enableBtn">تفعيل الإشعارات واستخراج Token</button>
+      <button type="button" class="btn-secondary" id="localTestBtn">تجربة إشعار محلي</button>
+    </div>
+
+    <div class="token-section" id="tokenSection">
+      <label for="tokenInput">رمز الجهاز (FCM Token):</label>
+      <textarea id="tokenInput" readonly></textarea>
+      <button type="button" class="btn-copy" id="copyBtn">نسخ الرمز (Token)</button>
+    </div>
+
+    <div class="alert" id="alertBox"></div>
+
+    <section class="log-box">
+      <strong>سجل الإشعارات الواردة أثناء فتح الصفحة:</strong>
+      <div id="logList">لا توجد إشعارات واردة بعد.</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBtAvjrWlo65fLNLzqDm2o-xpc_JnZGoSc",
+      authDomain: "a-store-7fb87.firebaseapp.com",
+      databaseURL: "https://a-store-7fb87-default-rtdb.firebaseio.com",
+      projectId: "a-store-7fb87",
+      storageBucket: "a-store-7fb87.appspot.com",
+      messagingSenderId: "880586037456",
+      appId: "1:880586037456:web:11f2bade20e45c458f26d5",
+      measurementId: "G-NK8H5H9GSW"
+    };
+
+    const VAPID_KEY = "BNLyN1b8TNkQ8cz6XaZp2PH7-zHbCW2LZzXzjgJk549HCaXJ-X3K9pU9ST2DMq-EBwbToGAc-pC1AoV4hnCJiGA";
+
+    const app = initializeApp(firebaseConfig);
+    const messaging = getMessaging(app);
+
+    const permStatusEl = document.getElementById("permStatus");
+    const swStatusEl = document.getElementById("swStatus");
+    const tokenSectionEl = document.getElementById("tokenSection");
+    const tokenInputEl = document.getElementById("tokenInput");
+    const alertBoxEl = document.getElementById("alertBox");
+    const logListEl = document.getElementById("logList");
+
+    function showAlert(msg, type = "ok") {
+      alertBoxEl.className = `alert ${type}`;
+      alertBoxEl.textContent = msg;
+    }
+
+    function updatePermissionLabel() {
+      if (!("Notification" in window)) {
+        permStatusEl.textContent = "غير مدعوم";
+        return;
+      }
+      const map = {
+        granted: "مسموح ✅",
+        denied: "مرفوض ❌",
+        default: "لم يُحدَّد بعد"
+      };
+      permStatusEl.textContent = map[Notification.permission] || Notification.permission;
+    }
+
+    async function registerInlineServiceWorker() {
+      const swCode = `
+        importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+
+        firebase.initializeApp(${JSON.stringify(firebaseConfig)});
+        const messaging = firebase.messaging();
+
+        messaging.onBackgroundMessage((payload) => {
+          const title = payload.notification?.title || 'تنبيه جديد';
+          const options = {
+            body: payload.notification?.body || '',
+            data: payload.data || {}
+          };
+          self.registration.showNotification(title, options);
+        });
+
+        self.addEventListener('notificationclick', (event) => {
+          event.notification.close();
+          const targetUrl = event.notification.data?.link || '/';
+          event.waitUntil(clients.openWindow(targetUrl));
+        });
+      `;
+
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(blob);
+      const registration = await navigator.serviceWorker.register(swUrl);
+      URL.revokeObjectURL(swUrl);
+      return registration;
+    }
+
+    async function enableNotifications() {
+      alertBoxEl.style.display = "none";
+
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+        showAlert("هذا المتصفح لا يدعم إشعارات الويب أو Service Worker.", "err");
+        return;
+      }
+
+      if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        showAlert("يجب فتح الصفحة عبر رابط HTTPS لتعمل إشعارات الويب.", "err");
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        updatePermissionLabel();
+
+        if (permission !== "granted") {
+          showAlert("تم رفض إذن الإشعارات أو لم يُمنح. فعّله من إعدادات المتصفح للموقع.", "err");
+          return;
+        }
+
+        const swRegistration = await registerInlineServiceWorker();
+        swStatusEl.textContent = "جاهز ✅";
+
+        const token = await getToken(messaging, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: swRegistration
+        });
+
+        if (!token) {
+          showAlert("لم يتم استخراج Token من المتصفح.", "err");
+          return;
+        }
+
+        tokenInputEl.value = token;
+        tokenSectionEl.style.display = "block";
+        showAlert("تم تفعيل الإشعارات واستخراج رمز الجهاز بنجاح!", "ok");
+      } catch (err) {
+        swStatusEl.textContent = "خطأ في التسجيل ❌";
+        showAlert("حدث خطأ أثناء التفعيل: " + (err.message || err), "err");
+      }
+    }
+
+    async function sendLocalTest() {
+      if (!("Notification" in window)) {
+        showAlert("المتصفح لا يدعم الإشعارات.", "err");
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        const p = await Notification.requestPermission();
+        updatePermissionLabel();
+        if (p !== "granted") {
+          showAlert("يرجى السماح بالإشعارات أولاً.", "err");
+          return;
+        }
+      }
+      new Notification("تنبيه تجريبي محلي", {
+        body: "الإشعارات المحلية تعمل بنجاح في هذه الصفحة."
+      });
+      showAlert("تم إطلاق إشعار تجريبي محلي.", "ok");
+    }
+
+    document.getElementById("enableBtn").addEventListener("click", enableNotifications);
+    document.getElementById("localTestBtn").addEventListener("click", sendLocalTest);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!tokenInputEl.value) return;
+      try {
+        await navigator.clipboard.writeText(tokenInputEl.value);
+        showAlert("تم نسخ رمز الجهاز (Token) إلى الحافظة.", "ok");
+      } catch (e) {
+        tokenInputEl.select();
+        document.execCommand("copy");
+        showAlert("تم تحديد الرمز، انسخه يدوياً إذا لزم الأمر.", "ok");
+      }
+    });
+
+    onMessage(messaging, (payload) => {
+      const title = payload.notification?.title || "إشعار جديد";
+      const body = payload.notification?.body || "";
+
+      if (logListEl.textContent === "لا توجد إشعارات واردة بعد.") {
+        logListEl.innerHTML = "";
+      }
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `<strong>${title}</strong><br><span>${body}</span>`;
+      logListEl.prepend(item);
+
+      if (Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    });
+
+    updatePermissionLabel();
+  </script>
+</body>
+</html>
